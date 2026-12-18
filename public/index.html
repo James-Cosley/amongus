@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AMONG US 3D: Deep Space Outpost</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top HUD Bar -->
+  <div id="top-hud" class="hud-glass">
+    <div class="hud-section left-hud">
+      <div class="role-badge" id="player-role-badge">CREWMATE</div>
+      <div class="task-bar-container">
+        <span class="label">TOTAL TASKS COMPLETED</span>
+        <div class="progress-bar-bg">
+          <div id="task-progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud-section center-hud">
+      <div id="location-name">CAFETERIA</div>
+      <div id="game-status-alert" class="status-alert hidden">SABOTAGE ACTIVE</div>
+    </div>
+    <div class="hud-section right-hud">
+      <div class="player-counter"><span id="alive-count">8</span> ALIVE</div>
+      <button id="btn-emergency-top" class="hud-btn danger-pulse">EMERGENCY</button>
+    </div>
+  </div>
+
+  <!-- Task / Objective Tracker Overlay -->
+  <div id="task-list-panel" class="hud-glass-minimal">
+    <div class="panel-title">TASKS</div>
+    <ul id="task-checklist">
+      <li id="task-wires" class="pending"><span>⚡ Fix Wiring</span> <span class="loc">[Electrical]</span></li>
+      <li id="task-manifold" class="pending"><span>🔢 Unlock Manifolds</span> <span class="loc">[Reactor]</span></li>
+      <li id="task-scan" class="pending"><span>🧬 Submit MedBay Scan</span> <span class="loc">[MedBay]</span></li>
+      <li id="task-data" class="pending"><span>💾 Upload Ship Logs</span> <span class="loc">[Admin]</span></li>
+    </ul>
+  </div>
+
+  <!-- Interactive Action Buttons -->
+  <div id="action-controls">
+    <button id="btn-use" class="action-circle-btn disabled">
+      <span class="icon">⚙️</span>
+      <span class="txt">USE</span>
+    </button>
+    <button id="btn-report" class="action-circle-btn report-btn disabled">
+      <span class="icon">📢</span>
+      <span class="txt">REPORT</span>
+    </button>
+    <button id="btn-kill" class="action-circle-btn kill-btn hidden disabled">
+      <span class="icon">🔪</span>
+      <span class="txt">KILL</span>
+      <span class="cooldown-overlay" id="kill-cooldown-text">0s</span>
+    </button>
+    <button id="btn-vent" class="action-circle-btn vent-btn hidden disabled">
+      <span class="icon">🕳️</span>
+      <span class="txt">VENT</span>
+    </button>
+    <button id="btn-sabotage" class="action-circle-btn sabo-btn hidden">
+      <span class="icon">⚠️</span>
+      <span class="txt">SABOTAGE</span>
+    </button>
+  </div>
+
+  <!-- Mini-Game Task Modals -->
+  <div id="task-modal-container" class="modal-backdrop hidden">
+    <div class="modal-window hud-glass" id="modal-wires">
+      <div class="modal-header">
+        <h3>ELECTRICAL: FIX WIRING</h3>
+        <button class="close-modal-btn">&times;</button>
+      </div>
+      <div class="wire-game-area">
+        <div class="wire-column left" id="wire-left-pegs"></div>
+        <svg class="wire-svg-canvas" id="wire-svg"></svg>
+        <div class="wire-column right" id="wire-right-pegs"></div>
+      </div>
+      <div class="modal-hint">Connect matching colored power terminals</div>
+    </div>
+
+    <div class="modal-window hud-glass" id="modal-manifold">
+      <div class="modal-header">
+        <h3>REACTOR: UNLOCK MANIFOLDS</h3>
+        <button class="close-modal-btn">&times;</button>
+      </div>
+      <div class="manifold-grid" id="manifold-grid"></div>
+      <div class="modal-hint">Engage numerical injectors in ascending sequence (1 to 10)</div>
+    </div>
+
+    <div class="modal-window hud-glass" id="modal-scan">
+      <div class="modal-header">
+        <h3>MEDBAY: BIO-SCANNER</h3>
+        <button class="close-modal-btn">&times;</button>
+      </div>
+      <div class="scan-chamber">
+        <div class="hologram-silhouette"></div>
+        <div class="laser-scan-line"></div>
+        <div class="scan-data-readout">
+          <p>SCANNING ID: <span id="scan-id-val">CREW-409</span></p>
+          <p>BLOOD TYPE: O-POSITIVE</p>
+          <p>STATUS: VERIFIED ORGANIC</p>
+          <div class="scan-timer-bar"><div id="scan-progress-bar"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency Meeting & Voting Screen -->
+  <div id="meeting-screen" class="modal-backdrop hidden">
+    <div class="meeting-container hud-glass">
+      <div class="meeting-header">
+        <h2 id="meeting-title">EMERGENCY MEETING CALLED</h2>
+        <div class="meeting-timer-box">VOTING ENDS IN: <span id="vote-timer">30</span>s</div>
+      </div>
+      
+      <div class="meeting-layout">
+        <div class="voting-grid" id="voting-grid"></div>
+        <div class="meeting-chat-panel hud-glass-minimal">
+          <div class="chat-header">TRANSMISSION LOG</div>
+          <div class="chat-messages" id="meeting-chat-box"></div>
+        </div>
+      </div>
+
+      <div class="meeting-footer">
+        <button id="btn-skip-vote" class="hud-btn">SKIP VOTE</button>
+        <div id="vote-status-msg">Select a suspect to cast your vote...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ejection Cutscene Overlay -->
+  <div id="ejection-screen" class="hidden">
+    <div class="stars-ejection-bg"></div>
+    <div class="ejected-crewmate-actor" id="ejected-actor"></div>
+    <div class="ejection-text-container">
+      <h1 id="ejection-msg">Red was An Impostor.</h1>
+      <p id="ejection-submsg">1 Impostor remains.</p>
+    </div>
+  </div>
+
+  <!-- Title & Role Intro Splash Screen -->
+  <div id="start-screen" class="modal-backdrop">
+    <div class="splash-card hud-glass">
+      <h1 class="glitch-title">AMONG US 3D</h1>
+      <p class="subtitle">DEEP SPACE RESEARCH COMPLEX - THE SKELD</p>
+
+      <div class="role-selection-box">
+        <label>CHOOSE YOUR COLOR:</label>
+        <div class="color-selector-row" id="color-selector-row"></div>
+      </div>
+
+      <div class="role-preference">
+        <label>ASSIGNED ROLE PREFERENCE:</label>
+        <div class="role-toggle-group">
+          <button class="role-opt-btn active" data-role="CREWMATE">CREWMATE</button>
+          <button class="role-opt-btn" data-role="IMPOSTOR">IMPOSTOR</button>
+        </div>
+      </div>
+
+      <div class="rules-reminder">
+        <p><strong>Crewmate:</strong> Complete all tasks, find bodies, uncover the Impostors.</p>
+        <p><strong>Impostor:</strong> Sabotage systems, crawl through air vents, eliminate crewmates in secret.</p>
+      </div>
+
+      <button id="btn-play-game" class="launch-btn danger-pulse">ENTER AIRLOCK</button>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="modal-backdrop hidden">
+    <div class="splash-card hud-glass">
+      <h1 id="gameover-title" class="glitch-title">VICTORY</h1>
+      <h3 id="gameover-subtitle">CREWMATES WIN BY TASK COMPLETION</h3>
+      <button id="btn-restart-game" class="launch-btn">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
