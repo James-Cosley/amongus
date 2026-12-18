@@ -1,0 +1,12 @@
+{
+  "name": "among-us-3d-multiplayer",
+  "version": "1.0.0",
+  "description": "Realistic 3D Sci-Fi Social Deduction Web Game inspired by Among Us",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
